@@ -101,6 +101,25 @@ forgottoapplyipo daemon
 0 10 * * * /Users/you/.local/bin/forgottoapplyipo check >> /tmp/forgottoapplyipo.log 2>&1
 ```
 
+**Option D — GitHub Actions (runs in the cloud, even when your laptop is asleep).** The
+included workflow [`.github/workflows/daily.yml`](.github/workflows/daily.yml) builds the
+agent and runs `check` every day at 04:30 UTC (10:00 IST), and can also be started manually
+from the repo's **Actions** tab. Add your topic as an encrypted repository secret — never
+commit it:
+
+```sh
+gh secret set NTFY_TOPIC --repo <you>/forgottoapplyipo
+# optional repo variables: NTFY_SERVER, INCLUDE_SME, NOTIFY_WHEN_EMPTY
+# optional secret: NTFY_TOKEN
+```
+
+Notes: GitHub's scheduler can start a few minutes late; each workflow run is a fresh
+machine, so manually re-running it on the same day sends the notifications again; and GitHub
+disables scheduled workflows in public repos after 60 days without repository activity (any
+push or manual run re-enables it). The launchd job and the workflow can both be enabled —
+duplicate notifications in the same run are prevented by the state file, but the two
+separate runs (local + cloud) would each notify on the same day, so pick one as primary.
+
 ## Commands
 
 | Command | Description |

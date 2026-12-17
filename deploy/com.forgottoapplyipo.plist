@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.forgottoapplyipo</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>__BIN__</string>
+		<string>check</string>
+	</array>
+	<!-- Runs daily at 10:00 in this Mac's local time zone. If you are not in
+	     India, adjust Hour/Minute so it fires around 10 AM IST. -->
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Hour</key>
+		<integer>10</integer>
+		<key>Minute</key>
+		<integer>0</integer>
+	</dict>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+	</dict>
+	<key>StandardOutPath</key>
+	<string>__LOG_DIR__/forgottoapplyipo.log</string>
+	<key>StandardErrorPath</key>
+	<string>__LOG_DIR__/forgottoapplyipo.log</string>
+	<key>RunAtLoad</key>
+	<false/>
+</dict>
+</plist>

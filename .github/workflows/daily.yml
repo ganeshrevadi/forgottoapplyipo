@@ -5,6 +5,12 @@ on:
     # 10:00 IST = 04:30 UTC. GitHub's scheduler can be a few minutes late.
     - cron: "30 4 * * *"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Print notifications to the log instead of sending them"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -18,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -35,4 +41,4 @@ jobs:
           NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
           INCLUDE_SME: ${{ vars.INCLUDE_SME }}
           NOTIFY_WHEN_EMPTY: ${{ vars.NOTIFY_WHEN_EMPTY }}
-        run: ./target/release/forgottoapplyipo check
+        run: ./target/release/forgottoapplyipo check ${{ inputs.dry_run && '--dry-run' || '' }}

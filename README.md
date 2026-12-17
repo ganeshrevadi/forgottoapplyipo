@@ -103,9 +103,9 @@ forgottoapplyipo daemon
 
 **Option D — GitHub Actions (runs in the cloud, even when your laptop is asleep).** The
 included workflow [`.github/workflows/daily.yml`](.github/workflows/daily.yml) builds the
-agent and runs `check` every day at 04:30 UTC (10:00 IST), and can also be started manually
-from the repo's **Actions** tab. Add your topic as an encrypted repository secret — never
-commit it:
+agent and runs `check` every day at 04:30 UTC (10:00 IST). It can also be started manually
+from the repo's **Actions** tab (tick *dry run* there to only print notifications to the
+log). Add your topic as an encrypted repository secret — never commit it:
 
 ```sh
 gh secret set NTFY_TOPIC --repo <you>/forgottoapplyipo

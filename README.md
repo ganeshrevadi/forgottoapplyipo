@@ -81,7 +81,7 @@ forgottoapplyipo check --dry-run --date 2026-12-18
 
 ### 4. Schedule it daily
 
-**Option A — launchd (recommended on macOS).** Runs at 10:00 local time (10 AM IST on an
+**Option A — launchd (recommended on macOS).** Runs at 10:30 local time (10:30 AM IST on an
 Indian Mac) and, if the Mac was asleep, once it wakes:
 
 ```sh
@@ -89,21 +89,21 @@ deploy/install-launchd.sh ~/.local/bin/forgottoapplyipo
 tail -f ~/Library/Logs/forgottoapplyipo.log
 ```
 
-**Option B — daemon mode.** Keeps running and checks daily at `NOTIFY_TIME` (default 10:00 IST):
+**Option B — daemon mode.** Keeps running and checks daily at `NOTIFY_TIME` (default 10:30 IST):
 
 ```sh
 forgottoapplyipo daemon
 ```
 
-**Option C — cron.** For example, 10:00 AM IST every day:
+**Option C — cron.** For example, 10:30 AM IST every day:
 
 ```cron
-0 10 * * * /Users/you/.local/bin/forgottoapplyipo check >> /tmp/forgottoapplyipo.log 2>&1
+30 10 * * * /Users/you/.local/bin/forgottoapplyipo check >> /tmp/forgottoapplyipo.log 2>&1
 ```
 
 **Option D — GitHub Actions (runs in the cloud, even when your laptop is asleep).** The
 included workflow [`.github/workflows/daily.yml`](.github/workflows/daily.yml) builds the
-agent and runs `check` every day at 04:30 UTC (10:00 IST). It can also be started manually
+agent and runs `check` every day at 05:00 UTC (10:30 IST). It can also be started manually
 from the repo's **Actions** tab (tick *dry run* there to only print notifications to the
 log). Add your topic as an encrypted repository secret — never commit it:
 
@@ -142,7 +142,7 @@ All settings are environment variables (or lines in `.env`):
 | `NTFY_TOKEN` | — | Optional bearer token for protected topics |
 | `NOTIFY_CHANNEL` | `ntfy` | `ntfy` or `telegram` (auto-picks `telegram` if only Telegram creds are set) |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | — | Telegram credentials |
-| `NOTIFY_TIME` | `10:00` | Daily check time for `daemon` mode (24h, IST) |
+| `NOTIFY_TIME` | `10:30` | Daily check time for `daemon` mode (24h, IST) |
 | `INCLUDE_SME` | `true` | Set `false` to ignore SME IPOs |
 | `NOTIFY_WHEN_EMPTY` | `false` | Send a "no IPOs closing today" notification when the list is empty |
 | `STATE_FILE` | `~/.local/share/forgottoapplyipo/state.json` | Where already-notified keys are stored |

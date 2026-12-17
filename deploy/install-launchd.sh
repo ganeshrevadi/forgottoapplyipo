@@ -27,7 +27,7 @@ launchctl bootstrap "gui/$(id -u)" "$PLIST"
 
 echo "Installed $PLIST"
 echo "  binary : $BIN"
-echo "  runs   : daily at 10:00 local time (edit $PLIST to change)"
+echo "  runs   : daily at 10:30 local time (edit $PLIST to change)"
 echo "  logs   : $LOG_DIR/forgottoapplyipo.log"
 echo
 echo "Make sure your settings live in $HOME/.config/forgottoapplyipo/.env"

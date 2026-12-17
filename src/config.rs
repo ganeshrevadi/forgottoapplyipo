@@ -29,7 +29,7 @@ pub struct Config {
 
 impl Config {
     pub fn from_env() -> Result<Self> {
-        let notify_time_raw = env_non_empty("NOTIFY_TIME").unwrap_or_else(|| "10:00".to_string());
+        let notify_time_raw = env_non_empty("NOTIFY_TIME").unwrap_or_else(|| "10:30".to_string());
         let notify_time = parse_time(&notify_time_raw)
             .with_context(|| format!("invalid NOTIFY_TIME {notify_time_raw:?} (expected HH:MM, 24-hour)"))?;
 
@@ -160,7 +160,7 @@ mod tests {
 
     #[test]
     fn parses_times() {
-        assert_eq!(parse_time("10:00").unwrap(), NaiveTime::from_hms_opt(10, 0, 0).unwrap());
+        assert_eq!(parse_time("10:30").unwrap(), NaiveTime::from_hms_opt(10, 30, 0).unwrap());
         assert_eq!(parse_time("18:45").unwrap(), NaiveTime::from_hms_opt(18, 45, 0).unwrap());
         assert_eq!(parse_time("7:05").unwrap(), NaiveTime::from_hms_opt(7, 5, 0).unwrap());
         assert!(parse_time("25:00").is_err());

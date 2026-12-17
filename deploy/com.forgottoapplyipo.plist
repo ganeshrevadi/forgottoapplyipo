@@ -9,14 +9,14 @@
 		<string>__BIN__</string>
 		<string>check</string>
 	</array>
-	<!-- Runs daily at 10:00 in this Mac's local time zone. If you are not in
-	     India, adjust Hour/Minute so it fires around 10 AM IST. -->
+	<!-- Runs daily at 10:30 in this Mac's local time zone. If you are not in
+	     India, adjust Hour/Minute so it fires around 10:30 AM IST. -->
 	<key>StartCalendarInterval</key>
 	<dict>
 		<key>Hour</key>
 		<integer>10</integer>
 		<key>Minute</key>
-		<integer>0</integer>
+		<integer>30</integer>
 	</dict>
 	<key>EnvironmentVariables</key>
 	<dict>

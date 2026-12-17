@@ -2,8 +2,8 @@ name: Daily IPO check
 
 on:
   schedule:
-    # 10:00 IST = 04:30 UTC. GitHub's scheduler can be a few minutes late.
-    - cron: "30 4 * * *"
+    # 10:30 IST = 05:00 UTC. GitHub's scheduler can be a few minutes late.
+    - cron: "0 5 * * *"
   workflow_dispatch:
     inputs:
       dry_run:

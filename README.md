@@ -103,9 +103,9 @@ forgottoapplyipo daemon
 
 **Option D — GitHub Actions (runs in the cloud, even when your laptop is asleep).** The
 included workflow [`.github/workflows/daily.yml`](.github/workflows/daily.yml) builds the
-agent and runs `check` every day at 05:00 UTC (10:30 IST). It can also be started manually
-from the repo's **Actions** tab (tick *dry run* there to only print notifications to the
-log). Add your topic as an encrypted repository secret — never commit it:
+agent and runs `check` every day. It can also be started manually from the repo's
+**Actions** tab (tick *dry run* there to only print notifications to the log). Add your
+topic as an encrypted repository secret — never commit it:
 
 ```sh
 gh secret set NTFY_TOPIC --repo <you>/forgottoapplyipo
@@ -113,12 +113,19 @@ gh secret set NTFY_TOPIC --repo <you>/forgottoapplyipo
 # optional secret: NTFY_TOKEN
 ```
 
-Notes: GitHub's scheduler can start a few minutes late; each workflow run is a fresh
-machine, so manually re-running it on the same day sends the notifications again; and GitHub
-disables scheduled workflows in public repos after 60 days without repository activity (any
-push or manual run re-enables it). The launchd job and the workflow can both be enabled —
-duplicate notifications in the same run are prevented by the state file, but the two
-separate runs (local + cloud) would each notify on the same day, so pick one as primary.
+GitHub's scheduler is **best-effort**: runs can start late, or be dropped entirely under
+load (especially at minute 0 of the hour), and newly added schedules can take a while to
+register. To make that harmless, the workflow has three scheduled attempts per day at
+off-peak minutes — **10:37 IST, 14:07 IST and 15:37 IST** (05:07, 08:37 and 10:07 UTC) — and
+persists the notified-state file in the Actions cache. The first attempt that runs sends
+today's notifications and saves the state; later attempts restore it and skip anything
+already sent. A manual re-run on the same day therefore doesn't spam you either (delete the
+`ipo-state-*` caches under Actions → Caches if you ever want to reset it).
+
+Other notes: GitHub disables scheduled workflows in public repos after 60 days without
+repository activity (any push re-enables it, or click **Enable workflow** in the Actions
+tab); the cloud and local state files are separate, so run either the workflow or the
+launchd job as your primary scheduler, not both.
 
 ## Commands
 

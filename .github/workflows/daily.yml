@@ -2,8 +2,13 @@ name: Daily IPO check
 
 on:
   schedule:
-    # 10:30 IST = 05:00 UTC. GitHub's scheduler can be a few minutes late.
-    - cron: "0 5 * * *"
+    # GitHub's scheduler is best-effort: runs can be delayed or dropped,
+    # especially at minute 0. Use off-peak minutes and several attempts per
+    # day (UTC), with the cached state file preventing duplicate notifications.
+    # 05:07 UTC = 10:37 IST, 08:37 UTC = 14:07 IST, 10:07 UTC = 15:37 IST.
+    - cron: "7 5 * * *"
+    - cron: "37 8 * * *"
+    - cron: "7 10 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -30,15 +35,33 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
+      # Persist the "already notified today" state between scheduled attempts
+      # so only the first successful run of the day sends notifications.
+      - name: Restore notification state
+        if: ${{ !inputs.dry_run }}
+        uses: actions/cache@v4
+        with:
+          path: .state
+          key: ipo-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ipo-state-
+
       - name: Build
         run: cargo build --release --locked
 
       - name: Notify IPOs closing today
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          STATE_FILE: .state/state.json
           # Optional extras; leave unset to use the defaults.
           NTFY_SERVER: ${{ vars.NTFY_SERVER }}
           NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
           INCLUDE_SME: ${{ vars.INCLUDE_SME }}
           NOTIFY_WHEN_EMPTY: ${{ vars.NOTIFY_WHEN_EMPTY }}
         run: ./target/release/forgottoapplyipo check ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      # The app only writes the state file when it sends something; make sure
+      # there is always a file for the cache post-step to save.
+      - name: Ensure state file exists
+        if: ${{ always() && !inputs.dry_run }}
+        run: mkdir -p .state && { [ -f .state/state.json ] || printf '{"notified":{}}\n' > .state/state.json; }

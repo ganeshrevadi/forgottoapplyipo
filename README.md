@@ -16,6 +16,17 @@ Last day to apply: 17 Dec 2026 (cutoff 5:00 PM IST)
 https://groww.in/ipo/sagar-defence-engineering-ipo
 ```
 
+## Screenshots
+
+_Illustrative mockups — real GMP values change through the day._
+
+| On your phone (ntfy) | `check --dry-run` in the terminal |
+| --- | --- |
+| <img src="docs/screenshots/phone-ntfy.png" alt="ntfy notification on a phone lock screen: Closing today: Sagar Defence Engineering (Mainboard), with GMP, price band, lot size, subscription and link" width="300"> | <img src="docs/screenshots/cli-dry-run.png" alt="Terminal running forgottoapplyipo check --dry-run, showing the GMP filter log line and a formatted notification preview" width="620"> |
+
+GitHub Actions runs the same check every morning at 10:37 AM IST and pushes the result to
+your phone even when your laptop is asleep — see [Schedule it daily](#4-schedule-it-daily).
+
 ## How it works
 
 | What | Source |

@@ -24,6 +24,16 @@ impl Ipo {
         name_key(&self.name)
     }
 
+    /// Whether this IPO clears an optional minimum GMP percentage filter.
+    /// An IPO whose GMP is unknown passes, so a temporary data problem never
+    /// hides a listing from you.
+    pub fn meets_min_gmp_percent(&self, min_percent: Option<f64>) -> bool {
+        match (min_percent, self.gmp_percent()) {
+            (Some(min), Some(pct)) => pct >= min,
+            _ => true,
+        }
+    }
+
     /// GMP as a percentage of the upper end of the price band.
     pub fn gmp_percent(&self) -> Option<f64> {
         match (self.gmp, self.price_max.filter(|p| *p > 0.0)) {
@@ -104,6 +114,19 @@ mod tests {
         assert!(!same_ipo("Svatantra Microfin", "Sillverton Industries"));
         assert!(!same_ipo("Carlsberg India", "Anjali Labtech"));
         assert!(!same_ipo("", "OYO"));
+    }
+
+    #[test]
+    fn filters_on_min_gmp_percent() {
+        let ipo = |gmp, price_max| Ipo { gmp, price_max, ..Default::default() };
+        // 15% of ₹100 = ₹15
+        assert!(!ipo(Some(14.99), Some(100.0)).meets_min_gmp_percent(Some(15.0)));
+        assert!(ipo(Some(15.0), Some(100.0)).meets_min_gmp_percent(Some(15.0)));
+        assert!(ipo(Some(20.0), Some(100.0)).meets_min_gmp_percent(Some(15.0)));
+        // Filter disabled, unknown GMP or unknown price band: keep.
+        assert!(ipo(Some(1.0), Some(100.0)).meets_min_gmp_percent(None));
+        assert!(ipo(None, Some(100.0)).meets_min_gmp_percent(Some(15.0)));
+        assert!(ipo(Some(20.0), None).meets_min_gmp_percent(Some(15.0)));
     }
 
     #[test]

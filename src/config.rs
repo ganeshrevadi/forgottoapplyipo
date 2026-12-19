@@ -24,6 +24,9 @@ pub struct Config {
     pub notify_time: NaiveTime,
     pub include_sme: bool,
     pub notify_when_empty: bool,
+    /// Minimum GMP (as a percentage of the upper price band) required for an
+    /// IPO to be notified. `None` disables the filter.
+    pub min_gmp_percent: Option<f64>,
     pub state_file: PathBuf,
 }
 
@@ -42,6 +45,7 @@ impl Config {
             notify_time,
             include_sme: env_bool("INCLUDE_SME", true)?,
             notify_when_empty: env_bool("NOTIFY_WHEN_EMPTY", false)?,
+            min_gmp_percent: env_min_percent("MIN_GMP_PERCENT", 15.0)?,
             state_file,
         })
     }
@@ -147,6 +151,31 @@ fn env_bool(key: &str, default: bool) -> Result<bool> {
     }
 }
 
+/// Parse a minimum-GMP-percentage filter. Unset falls back to `default`;
+/// `off`/`none`/`0` disables the filter entirely.
+fn env_min_percent(key: &str, default: f64) -> Result<Option<f64>> {
+    match env_non_empty(key) {
+        None => Ok(Some(default)),
+        Some(raw) => parse_min_percent(&raw).with_context(|| format!("invalid {key} {raw:?}")),
+    }
+}
+
+fn parse_min_percent(raw: &str) -> Result<Option<f64>> {
+    let trimmed = raw.trim();
+    match trimmed.to_lowercase().as_str() {
+        "off" | "none" | "any" | "disabled" => return Ok(None),
+        _ => {}
+    }
+    let value: f64 = trimmed
+        .trim_end_matches('%')
+        .parse()
+        .map_err(|_| anyhow!("expected a percentage such as 15"))?;
+    if !value.is_finite() || value < 0.0 {
+        bail!("expected a non-negative percentage such as 15");
+    }
+    Ok(if value == 0.0 { None } else { Some(value) })
+}
+
 pub fn parse_time(raw: &str) -> Result<NaiveTime> {
     let raw = raw.trim();
     NaiveTime::parse_from_str(raw, "%H:%M")
@@ -165,5 +194,16 @@ mod tests {
         assert_eq!(parse_time("7:05").unwrap(), NaiveTime::from_hms_opt(7, 5, 0).unwrap());
         assert!(parse_time("25:00").is_err());
         assert!(parse_time("").is_err());
+    }
+
+    #[test]
+    fn parses_min_gmp_percent() {
+        assert_eq!(parse_min_percent("15").unwrap(), Some(15.0));
+        assert_eq!(parse_min_percent("12.5%").unwrap(), Some(12.5));
+        assert_eq!(parse_min_percent("0").unwrap(), None);
+        assert_eq!(parse_min_percent("off").unwrap(), None);
+        assert!(parse_min_percent("-5").is_err());
+        assert!(parse_min_percent("high").is_err());
+        assert!(parse_min_percent("NaN").is_err());
     }
 }

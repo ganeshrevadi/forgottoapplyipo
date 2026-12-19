@@ -95,16 +95,48 @@ async fn run_check(cfg: &Config, date: Option<NaiveDate>, dry_run: bool, force: 
     if !cfg.include_sme {
         ipos.retain(|ipo| !ipo.is_sme);
     }
-    info!(
-        "{} IPO(s) closing on {}: {}",
-        ipos.len(),
-        day,
-        if ipos.is_empty() {
-            "-".to_string()
-        } else {
-            ipos.iter().map(|i| i.name.as_str()).collect::<Vec<_>>().join(", ")
-        }
-    );
+    if let Some(min) = cfg.min_gmp_percent {
+        ipos.retain(|ipo| {
+            if ipo.meets_min_gmp_percent(Some(min)) {
+                if ipo.gmp_percent().is_none() {
+                    warn!(
+                        "Keeping {} although its GMP is unknown (cannot check the {min:.0}% filter)",
+                        ipo.name
+                    );
+                }
+                true
+            } else {
+                info!(
+                    "Filtered out {} (GMP {:.1}% is below the {min:.0}% minimum)",
+                    ipo.name,
+                    ipo.gmp_percent().unwrap_or_default()
+                );
+                false
+            }
+        });
+    }
+    match cfg.min_gmp_percent {
+        Some(min) => info!(
+            "{} IPO(s) closing on {} with GMP ≥{min:.0}%: {}",
+            ipos.len(),
+            day,
+            if ipos.is_empty() {
+                "-".to_string()
+            } else {
+                ipos.iter().map(|i| i.name.as_str()).collect::<Vec<_>>().join(", ")
+            }
+        ),
+        None => info!(
+            "{} IPO(s) closing on {}: {}",
+            ipos.len(),
+            day,
+            if ipos.is_empty() {
+                "-".to_string()
+            } else {
+                ipos.iter().map(|i| i.name.as_str()).collect::<Vec<_>>().join(", ")
+            }
+        ),
+    }
 
     let snapshot = State::load(&cfg.state_file);
     let mut state = if dry_run { State::default() } else { State::load(&cfg.state_file) };
@@ -123,14 +155,14 @@ async fn run_check(cfg: &Config, date: Option<NaiveDate>, dry_run: bool, force: 
 
     if ipos.is_empty() {
         if !cfg.notify_when_empty {
-            info!("No IPOs closing on {day}; nothing to send");
+            info!("No IPOs to notify for {day}; nothing to send");
             return Ok(());
         }
         if !force && snapshot.was_notified(day, EMPTY_DAY_KEY) {
             info!("'No IPOs today' notification already sent for {day}");
             return Ok(());
         }
-        let notification = message::format_empty_day(day);
+        let notification = message::format_empty_day(day, cfg.min_gmp_percent);
         if dry_run {
             print_dry_run(&notification);
             return Ok(());

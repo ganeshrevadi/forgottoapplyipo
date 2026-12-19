@@ -31,6 +31,11 @@ other). GMP is fetched concurrently only for the handful of IPOs closing that da
 Each IPO produces one notification. A state file records what was already sent for the day,
 so running the check more than once does not spam you.
 
+By default only IPOs with a **GMP of at least 15%** (of the upper price band) are notified,
+so low-premium listings don't drown out the interesting ones. Set `MIN_GMP_PERCENT` to change
+the threshold, or to `0`/`off` to get every IPO closing today. If an IPO's GMP can't be read,
+it is still notified (with `GMP: not available right now`) rather than silently dropped.
+
 ## Quick start
 
 ### 1. Build
@@ -109,7 +114,7 @@ topic as an encrypted repository secret — never commit it:
 
 ```sh
 gh secret set NTFY_TOPIC --repo <you>/forgottoapplyipo
-# optional repo variables: NTFY_SERVER, INCLUDE_SME, NOTIFY_WHEN_EMPTY
+# optional repo variables: NTFY_SERVER, INCLUDE_SME, MIN_GMP_PERCENT, NOTIFY_WHEN_EMPTY
 # optional secret: NTFY_TOKEN
 ```
 
@@ -151,6 +156,7 @@ All settings are environment variables (or lines in `.env`):
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | — | Telegram credentials |
 | `NOTIFY_TIME` | `10:30` | Daily check time for `daemon` mode (24h, IST) |
 | `INCLUDE_SME` | `true` | Set `false` to ignore SME IPOs |
+| `MIN_GMP_PERCENT` | `15` | Only notify for IPOs whose GMP is at least this % of the upper price band (`0`/`off` disables the filter) |
 | `NOTIFY_WHEN_EMPTY` | `false` | Send a "no IPOs closing today" notification when the list is empty |
 | `STATE_FILE` | `~/.local/share/forgottoapplyipo/state.json` | Where already-notified keys are stored |
 | `RUST_LOG` | `info` | Log verbosity (`debug`, `info`, `warn`, ...) |
@@ -160,7 +166,8 @@ All settings are environment variables (or lines in `.env`):
 - **GMP is unofficial.** It comes from InvestorGain's grey market data and can change through
   the day (and differs between sources). Treat it as a sentiment indicator, not a guarantee.
 - If the GMP page can't be read, the notification is still sent with `GMP: not available right now`
-  (each GMP page is retried once).
+  (each GMP page is retried once) — the `MIN_GMP_PERCENT` filter never hides an IPO just
+  because its GMP is temporarily unknown.
 - Groww's IPO page moves IPOs from "open" to "closed" at the 5 PM IST cutoff; the agent looks
   at both lists, so a late run on the same day still catches them.
 - This scrapes public web pages (no official APIs), so a site redesign can break a source.

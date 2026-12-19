@@ -55,12 +55,23 @@ pub fn format_ipo(ipo: &Ipo) -> Notification {
     }
 }
 
-pub fn format_empty_day(day: NaiveDate) -> Notification {
-    Notification {
-        title: "No IPOs closing today".to_string(),
-        body: format!("No open IPOs are scheduled to close on {}.", day.format("%-d %b %Y")),
-        click: None,
-        tags: vec!["white_check_mark".to_string()],
+pub fn format_empty_day(day: NaiveDate, min_gmp_percent: Option<f64>) -> Notification {
+    let date = day.format("%-d %b %Y");
+    match min_gmp_percent {
+        Some(min) => Notification {
+            title: "No IPOs above your GMP filter today".to_string(),
+            body: format!(
+                "No IPO closing on {date} has a GMP of {min:.0}% or more (or none is open)."
+            ),
+            click: None,
+            tags: vec!["white_check_mark".to_string()],
+        },
+        None => Notification {
+            title: "No IPOs closing today".to_string(),
+            body: format!("No open IPOs are scheduled to close on {date}."),
+            click: None,
+            tags: vec!["white_check_mark".to_string()],
+        },
     }
 }
 
@@ -180,5 +191,18 @@ mod tests {
             Some("https://www.investorgain.com/gmp/dasra-healthcare-ipo/1680/")
         );
         assert_eq!(n.tags, vec!["calendar"]);
+    }
+
+    #[test]
+    fn builds_empty_day_notifications() {
+        let day = NaiveDate::from_ymd_opt(2026, 12, 19).unwrap();
+        let filtered = format_empty_day(day, Some(15.0));
+        assert_eq!(filtered.title, "No IPOs above your GMP filter today");
+        assert!(filtered.body.contains("19 Dec 2026"));
+        assert!(filtered.body.contains("15%"));
+
+        let plain = format_empty_day(day, None);
+        assert_eq!(plain.title, "No IPOs closing today");
+        assert!(plain.body.contains("No open IPOs"));
     }
 }
